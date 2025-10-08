@@ -5,11 +5,11 @@ const P = new Pokedex.Pokedex()
 window.onload = function() {
     //flterGen(1); //uncomment to test gen filter
     //reactive display preliminary test
-    displayMon('squirtle');
+    //displayMon('squirtle');
     //search test with name
-    FindMon('raichu');
+    //FindMon('raichu');
     //search test with id
-    FindMon(25);
+    //FindMon(25);
 }
 //find mon by name or id
 
@@ -36,6 +36,21 @@ function FindMon(input) {
             console.error('Error fetching Pokémon data:', error);
         });
     }
+}
+//generate and display moves
+function displayMoves(moves) {
+    const movesContainer = document.createElement('div');
+    movesContainer.style.textAlign = 'center';
+    movesContainer.style.marginTop = '1rem';
+
+    moves.forEach(move => {
+        const moveElem = document.createElement('p');
+        moveElem.textContent = move.move.name;
+        movesContainer.appendChild(moveElem);
+    });
+
+    const main = document.querySelector('main');
+    main.appendChild(movesContainer);
 }
 
 //filter by generation
@@ -100,29 +115,135 @@ function filterGen(gen) {
 //display sprite + name (for now)
 function displayMon(name) {
     P.getPokemonByName(name)
-      .then(function(response) {
-          const main = document.querySelector('main');
-          const nameElem = document.createElement('h2');
-          nameElem.textContent = response.name.charAt(0).toUpperCase() + response.name.slice(1);
+        .then(function(response) {
+            const main = document.querySelector('main');
+            main.innerHTML = '';
+            const nameElem = document.createElement('h2');
+            nameElem.textContent = response.name.charAt(0).toUpperCase() + response.name.slice(1);
+            const img = document.createElement('img');
+            img.src = response.sprites.front_default;
+            img.alt = response.name;
+            main.appendChild(nameElem);
+            main.appendChild(img);
+            drawStatGraph(response.stats);
+            populateStatTable(response.stats);
 
-          const img = document.createElement('img');
-          img.src = response.sprites.front_default;
-          img.alt = response.name;
+            // Paginated moves list
+            let currentPage = 1;
+            const movesPerPage = 10;
+            let selectedMethod = 'all';
+            let moves = response.moves;
 
-          // Clear main and add new content
-          main.innerHTML = '';
-          main.appendChild(nameElem);
-          main.appendChild(img);
+            const movesSection = document.createElement('section');
+            movesSection.innerHTML = '<h3>Moves Learned</h3>';
+            // Dropdown menu for learn method
+            const methodDiv = document.createElement('div');
+            methodDiv.style.marginBottom = '0.5rem';
+            const methodLabel = document.createElement('label');
+            methodLabel.textContent = 'Show moves learned by: ';
+            const methodSelect = document.createElement('select');
+            methodSelect.id = 'moveMethodSelect';
+            const methodOptions = [
+                { value: 'all', text: 'All Methods' },
+                { value: 'level-up', text: 'Level Up' },
+                { value: 'machine', text: 'Machine (TM/HM/TR)' },
+                { value: 'egg', text: 'Egg' },
+                { value: 'tutor', text: 'Tutor' },
+                { value: 'stadium-surfing-pikachu', text: 'Stadium Surfing Pikachu' },
+                { value: 'form-change', text: 'Form Change' }
+            ];
+            methodOptions.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt.value;
+                option.textContent = opt.text;
+                methodSelect.appendChild(option);
+            });
+            methodLabel.appendChild(methodSelect);
+            methodDiv.appendChild(methodLabel);
+            movesSection.appendChild(methodDiv);
 
-          // Draw stat graph
-          drawStatGraph(response.stats);
+            const movesList = document.createElement('ul');
+            const navDiv = document.createElement('div');
+            navDiv.style.margin = '1rem 0';
 
-          // Populate stat table
-          populateStatTable(response.stats);
-      })
-      .catch(function(error) {
-          console.error('Error fetching Pokémon data:', error);
-      });
+            function getFilteredMoves() {
+                if (selectedMethod === 'all') return moves;
+                let filtered = moves.filter(moveObj =>
+                    moveObj.version_group_details.some(vgd => vgd.move_learn_method.name === selectedMethod)
+                );
+                if (selectedMethod === 'level-up') {
+                    filtered = filtered.map(moveObj => {
+                        const levels = moveObj.version_group_details
+                            .filter(vgd => vgd.move_learn_method.name === 'level-up')
+                            .map(vgd => vgd.level_learned_at);
+                        const minLevel = levels.length ? Math.min(...levels) : 0;
+                        return { ...moveObj, minLevel };
+                    });
+                    filtered.sort((a, b) => a.minLevel - b.minLevel);
+                }
+                return filtered;
+            }
+
+            function renderMovesPage(page) {
+                const filteredMoves = getFilteredMoves();
+                movesList.innerHTML = '';
+                const totalPages = Math.ceil(filteredMoves.length / movesPerPage);
+                const start = (page - 1) * movesPerPage;
+                const end = Math.min(start + movesPerPage, filteredMoves.length);
+                for (let i = start; i < end; i++) {
+                    const li = document.createElement('li');
+                    if (selectedMethod === 'level-up') {
+                        li.textContent = `${filteredMoves[i].move.name} (Level ${filteredMoves[i].minLevel})`;
+                    } else {
+                        li.textContent = filteredMoves[i].move.name;
+                    }
+                    movesList.appendChild(li);
+                }
+                navDiv.innerHTML = '';
+                if (totalPages > 1) {
+                    const prevBtn = document.createElement('button');
+                    prevBtn.textContent = 'Previous';
+                    prevBtn.disabled = page === 1;
+                    prevBtn.onclick = function() {
+                        if (currentPage > 1) {
+                            currentPage--;
+                            renderMovesPage(currentPage);
+                        }
+                    };
+                    navDiv.appendChild(prevBtn);
+
+                    const pageInfo = document.createElement('span');
+                    pageInfo.textContent = ` Page ${page} of ${totalPages} `;
+                    navDiv.appendChild(pageInfo);
+
+                    const nextBtn = document.createElement('button');
+                    nextBtn.textContent = 'Next';
+                    nextBtn.disabled = page === totalPages;
+                    nextBtn.onclick = function() {
+                        if (currentPage < totalPages) {
+                            currentPage++;
+                            renderMovesPage(currentPage);
+                        }
+                    };
+                    navDiv.appendChild(nextBtn);
+                }
+            }
+
+            // Dropdown event
+            methodSelect.addEventListener('change', function(e) {
+                selectedMethod = e.target.value;
+                currentPage = 1;
+                renderMovesPage(currentPage);
+            });
+
+            movesSection.appendChild(movesList);
+            movesSection.appendChild(navDiv);
+            main.appendChild(movesSection);
+            renderMovesPage(currentPage);
+        })
+        .catch(function(error) {
+            console.error('Error fetching Pokémon data:', error);
+        });
 }
 
 //populate stat table and recieved bonuses
@@ -130,13 +251,13 @@ function populateStatTable(stats) {
     const tbody = document.getElementById('statsTableBody');
     if (!tbody) return;
     tbody.innerHTML = ''; // Clear previous content
-
     stats.forEach(stat => {
         const row = document.createElement('tr');
 
         // Stat name
         const nameCell = document.createElement('td');
         nameCell.textContent = stat.stat.name;
+
         nameCell.style.border = '1px solid #ccc';
         nameCell.style.padding = '0.5rem';
 
@@ -154,7 +275,12 @@ function populateStatTable(stats) {
 
         // bonus received placeholder
         const bonusReceivedCell = document.createElement('td');
-        bonusReceivedCell.textContent = 0; // Replace with your bonus received logic
+        if(stat.stat.name == "hp"){
+            bonusReceivedCell.textContent = health(stat.base_stat); // Replace with your bonus received logic
+        }
+        else{
+        bonusReceivedCell.textContent = "+" + statsCalc(stat.base_stat); // Replace with your bonus received logic
+        }
         bonusReceivedCell.style.border = '1px solid #ccc';
         bonusReceivedCell.style.padding = '0.5rem';
 
@@ -241,6 +367,7 @@ function drawStatGraph(stats) {
     ctx.stroke();
 }
 
+// Handle form submission
 document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('searchForm');
     const input = document.getElementById('searchInput');
