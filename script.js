@@ -1,6 +1,28 @@
 // Initialize Pokedex
 const P = new Pokedex.Pokedex()
 
+// mapping from Pokémon move types to button colors
+const typeColors = {
+    normal: '#A8A77A',
+    fire: '#EE8130',
+    water: '#6390F0',
+    electric: '#F7D02C',
+    grass: '#7AC74C',
+    ice: '#96D9D6',
+    fighting: '#c23f28ff',
+    poison: '#A33EA1',
+    ground: '#E2BF65',
+    flying: '#A98FF3',
+    psychic: '#F95587',
+    bug: '#A6B91A',
+    rock: '#B6A136',
+    ghost: '#735797',
+    dragon: '#8835fcff',
+    dark: '#705746',
+    steel: '#B7B7CE',
+    fairy: '#D685AD'
+};
+
 //load test
 window.onload = function() {
     //flterGen(1); //uncomment to test gen filter
@@ -116,15 +138,24 @@ function filterGen(gen) {
 function displayMon(name) {
     P.getPokemonByName(name)
         .then(function(response) {
-            const main = document.querySelector('main');
-            main.innerHTML = '';
-            const nameElem = document.createElement('h2');
+            // Show the card sections
+            document.getElementById('pokemonCard').style.display = 'flex';
+            document.getElementById('movesCard').style.display = 'block';
+
+            // Populate Pokemon info
+            const pokemonInfo = document.getElementById('pokemonInfo');
+            pokemonInfo.innerHTML = '';
+            const nameElem = document.createElement('h3');
             nameElem.textContent = response.name.charAt(0).toUpperCase() + response.name.slice(1);
             const img = document.createElement('img');
             img.src = response.sprites.front_default;
             img.alt = response.name;
-            main.appendChild(nameElem);
-            main.appendChild(img);
+            img.style.width = '150px';
+            img.style.margin = '1rem 0';
+            pokemonInfo.appendChild(nameElem);
+            pokemonInfo.appendChild(img);
+            
+            // Draw stat graph and populate stat table
             drawStatGraph(response.stats);
             populateStatTable(response.stats);
 
@@ -134,13 +165,14 @@ function displayMon(name) {
             let selectedMethod = 'all';
             let moves = response.moves;
 
-            const movesSection = document.createElement('section');
-            movesSection.innerHTML = '<h3>Moves Learned</h3>';
+            const movesContent = document.getElementById('movesContent');
+            movesContent.innerHTML = '';
+            
             // Dropdown menu for learn method
             const methodDiv = document.createElement('div');
-            methodDiv.style.marginBottom = '0.5rem';
+            methodDiv.style.marginBottom = '1rem';
             const methodLabel = document.createElement('label');
-            methodLabel.textContent = 'Show moves learned by: ';
+            methodLabel.textContent = 'Filter by: ';
             const methodSelect = document.createElement('select');
             methodSelect.id = 'moveMethodSelect';
             const methodOptions = [
@@ -160,7 +192,7 @@ function displayMon(name) {
             });
             methodLabel.appendChild(methodSelect);
             methodDiv.appendChild(methodLabel);
-            movesSection.appendChild(methodDiv);
+            movesContent.appendChild(methodDiv);
 
             const movesList = document.createElement('ul');
             const navDiv = document.createElement('div');
@@ -192,11 +224,26 @@ function displayMon(name) {
                 const end = Math.min(start + movesPerPage, filteredMoves.length);
                 for (let i = start; i < end; i++) {
                     const li = document.createElement('li');
+                    const moveButton = document.createElement('button');
+                    moveButton.className = 'move-btn';
                     if (selectedMethod === 'level-up') {
-                        li.textContent = `${filteredMoves[i].move.name} (Level ${filteredMoves[i].minLevel})`;
+                        moveButton.textContent = `${filteredMoves[i].move.name} (Level ${filteredMoves[i].minLevel})`;
                     } else {
-                        li.textContent = filteredMoves[i].move.name;
+                        moveButton.textContent = filteredMoves[i].move.name;
                     }
+                    moveButton.onclick = function(e) {
+                        e.preventDefault();
+                        showMoveInfo(filteredMoves[i].move.name);
+                    };
+                    // fetch move details to determine type color
+                    P.getMoveByName(filteredMoves[i].move.name).then(function(moveData) {
+                        const t = moveData.type && moveData.type.name;
+                        const color = (t && typeColors[t]) ? typeColors[t] : '#4CAF50';
+                        moveButton.style.backgroundColor = color;
+                    }).catch(function(err) {
+                        console.error('Error fetching move type for color:', err);
+                    });
+                    li.appendChild(moveButton);
                     movesList.appendChild(li);
                 }
                 navDiv.innerHTML = '';
@@ -236,9 +283,8 @@ function displayMon(name) {
                 renderMovesPage(currentPage);
             });
 
-            movesSection.appendChild(movesList);
-            movesSection.appendChild(navDiv);
-            main.appendChild(movesSection);
+            movesContent.appendChild(movesList);
+            movesContent.appendChild(navDiv);
             renderMovesPage(currentPage);
         })
         .catch(function(error) {
@@ -263,7 +309,7 @@ function populateStatTable(stats) {
 
         // Base value
         const baseCell = document.createElement('td');
-        baseCell.textContent = stat.base_stat;
+        baseCell.textContent = (5 * Math.round(stat.base_stat/5));
         baseCell.style.border = '1px solid #ccc';
         baseCell.style.padding = '0.5rem';
 
@@ -279,7 +325,7 @@ function populateStatTable(stats) {
             bonusReceivedCell.textContent = health(stat.base_stat); // Replace with your bonus received logic
         }
         else{
-        bonusReceivedCell.textContent = "+" + statsCalc(stat.base_stat); // Replace with your bonus received logic
+        bonusReceivedCell.textContent = "+" + statsCalc((5 * Math.round(stat.base_stat/5))); // Replace with your bonus received logic
         }
         bonusReceivedCell.style.border = '1px solid #ccc';
         bonusReceivedCell.style.padding = '0.5rem';
@@ -303,14 +349,14 @@ function drawStatGraph(stats) {
     // Clear previous drawing
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const labels = ['HP'+': '+stats[0].base_stat, 'Attack'+': '+stats[1].base_stat, 'Defense'+': '+stats[2].base_stat, 'Sp. Atk'+': '+stats[3].base_stat, 'Sp. Def'+': '+stats[4].base_stat, 'Speed'+': '+stats[5].base_stat];
+    const labels = ['HP'+': '+(5 * Math.round(stats[0].base_stat/5)), 'Attack'+': '+(5 * Math.round(stats[1].base_stat/5)), 'Defense'+': '+(5 * Math.round(stats[2].base_stat/5)), 'Sp. Atk'+': '+(5 * Math.round(stats[3].base_stat/5)), 'Sp. Def'+': '+(5 * Math.round(stats[4].base_stat/5)), 'Speed'+': '+(5 * Math.round(stats[5].base_stat/5))];
     const values = [
-        stats[0].base_stat, // HP
-        stats[1].base_stat, // Attack
-        stats[2].base_stat, // Defense
-        stats[3].base_stat, // Sp. Atk
-        stats[4].base_stat, // Sp. Def
-        stats[5].base_stat  // Speed
+        (5 * Math.round(stats[0].base_stat/5)), // HP
+        (5 * Math.round(stats[1].base_stat/5)), // Attack
+        (5 * Math.round(stats[2].base_stat/5)), // Defense
+        (5 * Math.round(stats[3].base_stat/5)), // Sp. Atk
+        (5 * Math.round(stats[4].base_stat/5)), // Sp. Def
+        (5 * Math.round(stats[5].base_stat/5))  // Speed
     ];
 
     const maxStat = 252; // Adjust for scaling
@@ -365,6 +411,90 @@ function drawStatGraph(stats) {
     ctx.strokeStyle = '#ef5350';
     ctx.fill();
     ctx.stroke();
+}
+
+// Show move info in modal
+function showMoveInfo(moveName) {
+    P.getMoveByName(moveName).then(function(moveData) {
+        // Create modal if it doesn't exist
+        const modal = document.getElementById('moveModal') || createMoveModal();
+        const modalContent = modal.querySelector('.modal-content');
+        
+        // Build move info HTML
+        let html = `<h3>${moveData.name.charAt(0).toUpperCase() + moveData.name.slice(1)}</h3>`;
+        
+        if (moveData.type) {
+            html += `<p><strong>Type:</strong> ${moveData.type.name.charAt(0).toUpperCase() + moveData.type.name.slice(1)}</p>`;
+        }
+        
+        if (moveData.power) {
+            html += `<p><strong>Power:</strong> ${atkDice(moveData.power)}</p>`;
+        }
+        
+        if (moveData.accuracy) {
+            html += `<p><strong>Accuracy:</strong> ${moveData.accuracy}%</p>`;
+        }
+        
+        if (moveData.pp) {
+            html += `<p><strong>PP:</strong> ${moveData.pp}</p>`;
+        }
+        
+        if (moveData.effect_entries && moveData.effect_entries.length > 0) {
+            const effectEntry = moveData.effect_entries.find(e => e.language.name === 'en');
+            if (effectEntry) {
+                let effectText = effectEntry.effect;
+                // Replace placeholders with actual values
+                if (moveData.effect_chance) {
+                    effectText = effectText.replace(/\$effect_chance/g, moveData.effect_chance);
+                }
+                html += `<p><strong>Effect:</strong> ${effectText}</p>`;
+            }
+        }
+        
+        if (moveData.damage_class) {
+            html += `<p><strong>Category:</strong> ${moveData.damage_class.name.charAt(0).toUpperCase() + moveData.damage_class.name.slice(1)}</p>`;
+        }
+        
+        if (moveData.target) {
+            html += `<p><strong>Target:</strong> ${moveData.target.name.replace(/-/g, ' ').toUpperCase()}</p>`;
+        }
+        
+        modalContent.innerHTML = html;
+        modal.style.display = 'block';
+    }).catch(function(error) {
+        console.error('Error fetching move data:', error);
+        alert('Could not load move information');
+    });
+}
+
+// Create move info modal
+function createMoveModal() {
+    const modal = document.createElement('div');
+    modal.id = 'moveModal';
+    modal.className = 'modal';
+    
+    const modalContent = document.createElement('div');
+    modalContent.className = 'modal-content';
+    
+    const closeBtn = document.createElement('span');
+    closeBtn.className = 'close-btn';
+    closeBtn.textContent = '×';
+    closeBtn.onclick = function() {
+        modal.style.display = 'none';
+    };
+    
+    modalContent.appendChild(closeBtn);
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+    
+    // Close modal when clicking outside
+    modal.onclick = function(event) {
+        if (event.target === modal) {
+            modal.style.display = 'none';
+        }
+    };
+    
+    return modal;
 }
 
 // Handle form submission

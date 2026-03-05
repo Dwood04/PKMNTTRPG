@@ -28,29 +28,33 @@ function combatSpeed(base){
 function atkDice(base){
     var resp = "";
     switch(true){
-        case (base >=121):
+        case (base >=126):
             resp = "3d6";
             break;
-        case (base >= 101):
-            resp = "d12";
+        case (base >= 111):
+            resp = "2d6 + d4";
             break;
-        case (base >= 81):
-            resp = "d10";
+        case (base >= 91):
+            resp = "2d6";
             break;
-        case (base >= 61):
-            resp = "d8";
+        case (base >= 76):
+            resp = "d6 + d4";
+            break;
+        case (base >= 56):
+            resp = "2d4";
             break;
         case (base >= 41):
             resp = "d6";
             break;
-        case (base <= 40):
+        case (base >= 21):
             resp = "d4";
             break;
+        case (base <= 20):
+            resp = "d3";
+            break;
             default:
-            // Invalid generation
-            console.error('Invalid generation number. Please enter a number between 1 and 9.');
-            return;
 
+            return;
     }
     return resp;
 }
