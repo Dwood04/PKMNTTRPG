@@ -12,45 +12,49 @@
     </header>
 
     <main>
-        <p></p>
-        
         <form id="searchForm">
-            <input type="text" id="searchInput" placeholder="Enter Pokémon name or ID" />
+            <input type="text" id="searchInput" placeholder="Enter Pokémon name or ID" list="pokemonList">
+            <datalist id="pokemonList"></datalist>
             <button type="submit">Search</button>
         </form>
-    </main>
 
-    <div class="container">
-        <section id="pokemonCard" style="display:none; width: 100%;">
-            <div id="pokemonInfo"></div>
-            
-            <div class="stats-row">
-                <div class="stats-left">
-                    <h4>Stats</h4>
-                    <canvas id="statChart" width="300" height="300" style="display:none; margin: 1rem auto; border-radius: 8px;"></canvas>
-                </div>
-                <div class="stats-right">
-                    <h4>Base Stats</h4>
-                    <table id="statTable">
-                        <thead>
-                            <tr>
-                                <th>Stat</th>
-                                <th>Base</th>
-                                <th>Bonus</th>
-                                <th>Received</th>
-                            </tr>
-                        </thead>
-                        <tbody id="statsTableBody"></tbody>
-                    </table>
+        <nav id="navigation" hidden>
+            <button id="prevBtn" class="nav-btn">← Previous</button>
+            <span id="dexNumber"></span>
+            <button id="nextBtn" class="nav-btn">Next →</button>
+        </nav>
+
+        <section id="pokemonCard" hidden>
+            <div class="stats-container">
+                <div id="pokemonInfo"></div>
+                <div class="stats-row">
+                    <div class="stats-chart">
+                        <h4></h4>
+                        <canvas id="statChart" width="400" height="400"></canvas>
+                    </div>
+                    <div class="stats-table">
+                        <h4>Base Stats</h4>
+                        <table id="statTable">
+                            <thead>
+                                <tr>
+                                    <th>Stat</th>
+                                    <th>Base</th>
+                                    <th>Bonus</th>
+                                    <th>Received</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTableBody"></tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <section id="movesCard" style="display:none; width: 100%;">
+        <section id="movesCard" hidden>
             <h3>Moves</h3>
             <div id="movesContent"></div>
         </section>
-    </div>
+    </main>
 
     <footer>
         <small>&copy; 2025 Pokémon Tabletop RPG Tool</small>

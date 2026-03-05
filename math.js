@@ -1,60 +1,65 @@
-//calc health need to add lvl bonus
-function health(base){
+/* ===== RPG MATH CALCULATIONS ===== */
 
-    return (Math.trunc(base/5)+5);
+/**
+ * Calculate health bonus from base stat
+ * @param {number} base - The base HP stat
+ * @returns {number} Health bonus value
+ */
+function health(base) {
+    return Math.trunc(base / 5) + 5;
 }
 
-//calc all other bonuses
-function statsCalc(base){
-    let i = 0;
-    while (base >= 25){
-        i++;
+/**
+ * Calculate stat bonus from base stat
+ * @param {number} base - The base stat value
+ * @returns {number} Stat bonus value
+ */
+function statsCalc(base) {
+    let bonus = 0;
+    while (base >= 25) {
+        bonus++;
         base -= 25;
     }
-    return i;
+    return bonus;
 }
 
-//calc combat speed
-function combatSpeed(base){
-     let i = 0
-    while (base >= 10){
-        i++;
+/**
+ * Calculate combat speed bonus from base stat
+ * @param {number} base - The base Speed stat
+ * @returns {number} Combat speed bonus value
+ */
+function combatSpeed(base) {
+    let bonus = 0;
+    while (base >= 10) {
+        bonus++;
         base -= 10;
     }
-    return i;
+    return bonus;
 }
 
-//calc atk dice
-function atkDice(base){
-    var resp = "";
-    switch(true){
-        case (base >=126):
-            resp = "3d6";
-            break;
-        case (base >= 111):
-            resp = "2d6 + d4";
-            break;
-        case (base >= 91):
-            resp = "2d6";
-            break;
-        case (base >= 76):
-            resp = "d6 + d4";
-            break;
-        case (base >= 56):
-            resp = "2d4";
-            break;
-        case (base >= 41):
-            resp = "d6";
-            break;
-        case (base >= 21):
-            resp = "d4";
-            break;
-        case (base <= 20):
-            resp = "d3";
-            break;
-            default:
+/**
+ * Convert attack power to dice notation
+ * @param {number} power - The move's power value
+ * @returns {string} Dice notation (e.g., "2d6", "d4")
+ */
+function atkDice(power) {
+    const diceTable = [
+        { threshold: 126, dice: "3d6" },
+        { threshold: 111, dice: "2d6 + d4" },
+        { threshold: 91, dice: "2d6" },
+        { threshold: 76, dice: "d6 + d4" },
+        { threshold: 56, dice: "2d4" },
+        { threshold: 41, dice: "d6" },
+        { threshold: 21, dice: "d4" }
+    ];
 
-            return;
+    // Find the appropriate dice for the power level (highest threshold first)
+    for (const entry of diceTable) {
+        if (power >= entry.threshold) {
+            return entry.dice;
+        }
     }
-    return resp;
+
+    // Default for very low power moves
+    return "d3";
 }

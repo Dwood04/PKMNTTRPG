@@ -1,4 +1,4 @@
-/* Basic Reset */
+/* ===== RESET & BASE STYLES ===== */
 * {
     margin: 0;
     padding: 0;
@@ -12,15 +12,21 @@ body {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    line-height: 1.6;
 }
-
+/* ===== USER COLORS ===== */
+:root {
+    --primary-color: #ff6b75;
+    --secondary-color: #640505;
+}
+/* ===== LAYOUT COMPONENTS ===== */
 header {
     background: linear-gradient(135deg, #1f1f1f 0%, #2d2d2d 100%);
     color: #fff;
     padding: 1.5rem 0;
     text-align: center;
     box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-    border-bottom: 3px solid #ff6b6b;
+    border-bottom: 3px solid var(--primary-color);
 }
 
 header h1 {
@@ -35,15 +41,6 @@ main {
     max-width: 1200px;
     margin: 0 auto;
     width: 100%;
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
-}
-
-main p {
-    text-align: center;
-    color: #666;
-    margin-bottom: 2rem;
 }
 
 footer {
@@ -55,18 +52,273 @@ footer {
     margin-top: auto;
 }
 
-.container {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 2rem;
-    flex-wrap: wrap;
-    max-width: 1400px;
-    margin: 0 auto;
-    flex-direction: column;
+/* ===== FORM ELEMENTS ===== */
+#searchForm {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    max-width: 600px;
+    margin: 0 auto 2rem auto;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
 }
 
-/* Move button styling */
+#searchForm input {
+    padding: 0.75rem 1rem;
+    min-width: 250px;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+}
+
+#searchForm input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+#searchForm button {
+    padding: 0.75rem 2rem;
+    margin-left: 0.75rem;
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+#searchForm button:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+}
+
+/* ===== NAVIGATION ===== */
+nav {
+    text-align: center;
+    margin: 1rem 0;
+}
+
+.nav-btn {
+    background: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 0.75rem 1.5rem;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin: 0 0.5rem;
+}
+
+.nav-btn:hover:not(:disabled) {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
+}
+
+.nav-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+#dexNumber {
+    margin: 0 1rem;
+    font-weight: bold;
+    font-size: 1.1rem;
+    color: var(--primary-color);
+}
+
+/* ===== POKEMON CARD ===== */
+#pokemonCard {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto 2rem auto;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#pokemonCard[style*="display: flex"] {
+    display: flex !important;
+}
+
+#pokemonInfo {
+    text-align: center;
+    flex: 1;
+    min-width: 250px;
+}
+
+#pokemonInfo h3 {
+    color: #1f1f1f;
+    margin: 0 0 1rem 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+#pokemonInfo img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
+    margin: 0 auto;
+}
+
+/* Evolution info */
+.evolution-info {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: #666;
+    text-align: center;
+}
+
+.evolution-link {
+    background: none;
+    border: none;
+    color: var(--primary-color);
+    font-size: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 0;
+    margin: 0 0.25rem;
+    transition: color 0.2s;
+}
+
+.evolution-link:hover {
+    color: var(--secondary-color);
+    text-decoration: none;
+}
+
+/* ===== STATS SECTION ===== */
+.stats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    margin-top: 0;
+    align-items: center;
+    justify-content: center;
+    min-height: 500px;
+}
+
+.stats-row {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    align-items: center;
+}
+
+.stats-chart,
+.stats-table {
+    flex: 1;
+    min-width: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stats-chart h4,
+.stats-table h4 {
+    color: #1f1f1f;
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    text-align: center;
+}
+
+#statChart {
+    border-radius: 8px;
+    width: 100%;
+    height: auto;
+    max-width: 400px;
+}
+
+/* Stats table */
+#statTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+#statTable thead {
+    background: #2d2d2d;
+    color: white;
+}
+
+#statTable th {
+    border: none;
+    padding: 1rem 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    font-size: 0.9rem;
+}
+
+#statTable td {
+    border: 1px solid #e0e0e0;
+    padding: 0.75rem;
+}
+
+#statTable tbody tr:hover {
+    background-color: #f9f9f9;
+}
+
+/* ===== MOVES SECTION ===== */
+#movesCard {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    padding: 1.5rem;
+}
+
+#movesCard h3 {
+    color: #1f1f1f;
+    margin-top: 0;
+    margin-bottom: 1rem;
+    font-size: 1.3rem;
+}
+
+/* Move filter */
+#movesContent > div:first-child {
+    margin-bottom: 1rem;
+}
+
+#movesContent label {
+    font-weight: 500;
+    color: #333;
+    margin-right: 0.75rem;
+}
+
+#movesContent select {
+    padding: 0.6rem;
+    border: 2px solid #ddd;
+    border-radius: 4px;
+    font-size: 1rem;
+    cursor: pointer;
+    background: white;
+    transition: border-color 0.3s;
+}
+
+#movesContent select:focus {
+    outline: none;
+    border-color: var(--primary-color);
+}
+
+/* Move buttons */
 .move-btn {
     background-color: #666;
     border: none;
@@ -94,7 +346,43 @@ footer {
     transform: translateY(0);
 }
 
-/* Modal styling */
+/* Moves list */
+ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+li {
+    display: block;
+}
+
+/* Pagination buttons */
+button:not(.move-btn):not(.nav-btn):not(#searchForm button) {
+    background: #2d2d2d;
+    color: white;
+    border: none;
+    padding: 0.6rem 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin: 0.25rem;
+    transition: all 0.2s;
+    font-weight: 500;
+}
+
+button:not(.move-btn):not(.nav-btn):not(#searchForm button):hover:not(:disabled) {
+    background: #3d3d3d;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===== MODAL ===== */
 .modal {
     display: none;
     position: fixed;
@@ -149,7 +437,7 @@ footer {
 
 .close-btn:hover,
 .close-btn:focus {
-    color: #ff6b6b;
+    color: var(--primary-color);
 }
 
 .modal-content h3 {
@@ -157,7 +445,7 @@ footer {
     margin-bottom: 1rem;
     color: #1f1f1f;
     font-size: 1.8rem;
-    border-bottom: 2px solid #ff6b6b;
+    border-bottom: 2px solid var(--primary-color);
     padding-bottom: 0.75rem;
 }
 
@@ -168,234 +456,31 @@ footer {
 }
 
 .modal-content strong {
-    color: #ff6b6b;
+    color: var(--primary-color);
 }
 
-/* Search form styling */
-#searchForm {
-    background: white;
-    padding: 1.5rem;
-    border-radius: 8px;
-    max-width: 600px;
-    margin: 0 auto 2rem auto;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    text-align: center;
-}
+/* ===== RESPONSIVE DESIGN ===== */
+@media (max-width: 768px) {
+    main {
+        padding: 1rem;
+    }
 
-#searchForm input {
-    padding: 0.75rem 1rem;
-    min-width: 250px;
-    border: 2px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
-    transition: border-color 0.3s;
-}
+    .stats-container {
+        flex-direction: column;
+    }
 
-#searchForm input:focus {
-    outline: none;
-    border-color: #ff6b6b;
-}
+    #pokemonInfo img {
+        width: 150px;
+        height: 150px;
+        display: block;
+        margin: 0 auto;
+    }
 
-#searchForm button {
-    padding: 0.75rem 2rem;
-    margin-left: 0.75rem;
-    background: #ff6b6b;
-    color: white;
-    border: none;
-    border-radius: 4px;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-}
+    #searchForm {
+        padding: 1rem;
+    }
 
-#searchForm button:hover {
-    background: #e55555;
-    transform: translateY(-2px);
-    box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3);
-}
-
-/* Stats table styling */
-#statTable {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-}
-
-#statTable thead {
-    background: #2d2d2d;
-    color: white;
-}
-
-#statTable th {
-    border: none !important;
-    padding: 1rem 0.75rem !important;
-    font-weight: 600;
-    text-align: left;
-    font-size: 0.9rem;
-}
-
-#statTable td {
-    border: 1px solid #e0e0e0 !important;
-    padding: 0.75rem !important;
-}
-
-#statTable tbody tr:hover {
-    background-color: #f9f9f9;
-}
-
-/* Section styling */
-section {
-    margin: 1.5rem 0;
-    padding: 1.5rem;
-    background: white;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    width: 100%;
-}
-
-#pokemonCard {
-    background: transparent;
-    box-shadow: none;
-    padding: 0;
-    margin: 0;
-}
-
-#movesCard {
-    max-width: 100%;
-}
-
-section h3 {
-    color: #1f1f1f;
-    margin-top: 0;
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
-}
-
-section label {
-    font-weight: 500;
-    color: #333;
-    margin-right: 0.75rem;
-}
-
-/* List styling */
-ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: 1rem 0;
-}
-
-li {
-    display: block;
-}
-
-/* Navigation buttons */
-button:not(.move-btn) {
-    background: #2d2d2d;
-    color: white;
-    border: none;
-    padding: 0.6rem 1rem;
-    border-radius: 4px;
-    cursor: pointer;
-    margin: 0.25rem;
-    transition: all 0.2s;
-    font-weight: 500;
-}
-
-button:not(.move-btn):hover:not(:disabled) {
-    background: #3d3d3d;
-    transform: translateY(-2px);
-}
-
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-/* Select styling */
-select {
-    padding: 0.6rem;
-    border: 2px solid #ddd;
-    border-radius: 4px;
-    font-size: 1rem;
-    cursor: pointer;
-    background: white;
-    transition: border-color 0.3s;
-}
-
-select:focus {
-    outline: none;
-    border-color: #ff6b6b;
-}
-
-/* Pokemon card styling */
-#pokemonCard {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-}
-
-#pokemonInfo {
-    text-align: center;
-    margin-bottom: 2rem;
-    padding-bottom: 2rem;
-    border-bottom: 2px solid #e0e0e0;
-}
-
-#pokemonInfo h3 {
-    color: #1f1f1f;
-    margin: 0 0 1.5rem 0;
-    font-size: 2rem;
-    font-weight: 700;
-}
-
-#pokemonInfo img {
-    width: 300px;
-    height: 300px;
-    object-fit: contain;
-    border-radius: 8px;
-}
-
-/* Stats row layout */
-.stats-row {
-    display: flex;
-    gap: 2rem;
-    margin-bottom: 2rem;
-    width: 100%;
-}
-
-.stats-left {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.stats-left h4 {
-    color: #1f1f1f;
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-}
-
-.stats-right {
-    flex: 1;
-}
-
-.stats-right h4 {
-    color: #1f1f1f;
-    font-size: 1.2rem;
-    margin-bottom: 1rem;
-}
-
-/* Moves card styling */
-#movesCard h3 {
-    color: #1f1f1f;
-    margin-top: 0;
-    margin-bottom: 1rem;
-    font-size: 1.3rem;
+    #searchForm input {
+        min-width: 200px;
+    }
 }
